@@ -1,0 +1,10 @@
+<svg width="1920" height="480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#EF442B"/>
+      <stop offset="100%" style="stop-color:#C11E15"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="480" fill="url(#g2)"/>
+  <text x="960" y="240" font-family="Vazirmatn, sans-serif" font-size="48" font-weight="700" fill="#FFFFFF" text-anchor="middle">بنر 2</text>
+</svg>
