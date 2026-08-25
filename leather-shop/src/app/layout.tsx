@@ -3,6 +3,7 @@ import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
+import { CartProvider } from "@/components/cart/CartContext"
 import { Toaster } from "sonner"
 
 const inter = Inter({
@@ -93,9 +94,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-screen flex flex-col bg-cream-50 text-black-900">
-        <Navbar />
-        <main className="flex-1 pt-16 lg:pt-20">{children}</main>
-        <Footer />
+        <CartProvider>
+          <Navbar />
+          <main className="flex-1 pt-16 lg:pt-20">{children}</main>
+          <Footer />
+        </CartProvider>
         <Toaster
           position="bottom-left"
           theme="light"

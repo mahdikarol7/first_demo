@@ -2,261 +2,131 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import {
   ChevronLeft,
-  ChevronRight,
   Star,
   Truck,
   BadgeCheck,
   RotateCcw,
-  Shield,
+  Headphones,
   Heart,
   ShoppingCart,
-  Tag,
-  Flame,
   Crown,
-  Zap,
-  Gift,
-  Package,
-  MoreHorizontal,
+  Sparkles,
+  Tag,
+  ArrowLeft,
 } from "lucide-react"
-import { Button } from "@/components/ui/Button"
 import { cn } from "@/lib/utils"
+import { useCart } from "@/components/cart/CartContext"
+import { toast } from "sonner"
 
-const banners = [
-  { id: 1, image: "/hero/banner1.jpg", title: "کالکشن پاییز ۱۴۰۵", subtitle: "تا ۵۰٪ تخفیف", link: "/collections/fall-1405" },
-  { id: 2, image: "/hero/banner2.jpg", title: "کیف‌های چرم طبیعی", subtitle: "ضمانت اصالت", link: "/category/bag" },
-  { id: 3, image: "/hero/banner3.jpg", title: "کفش‌های رسمية مردانه", subtitle: "شیک و راحتی", link: "/category/shoe?gender=men" },
+const heroSlides = [
+  {
+    id: 1,
+    image: "/hero/banner1.jpg",
+    eyebrow: "کالکشن جدید NOVA",
+    title: "چرم طبیعی،\nبرای ماندن در زمان",
+    subtitle: "کیف، کفش و اکسسوری با طراحی مینیمال و دوخت ماندگار",
+    primaryCta: { label: "مشاهده کالکشن", href: "/collections/fall-1405" },
+    secondaryCta: { label: "پرفروش‌ترین‌ها", href: "/category/shoe" },
+  },
+  {
+    id: 2,
+    image: "/hero/banner2.jpg",
+    eyebrow: "انتخاب سردبیر",
+    title: "کیف‌های چرم\nبرای استایل شهری",
+    subtitle: "از مدل‌های روزمره تا رسمی، با کیفیتی که قابل لمس است",
+    primaryCta: { label: "مشاهده کیف‌ها", href: "/category/bag" },
+    secondaryCta: { label: "کالکشن زنانه", href: "/collections/women" },
+  },
+  {
+    id: 3,
+    image: "/hero/banner3.jpg",
+    eyebrow: "استایل رسمی مردانه",
+    title: "کفش‌هایی که\nاعتماد می‌سازند",
+    subtitle: "فرم کلاسیک، متریال ممتاز، راحتی روزانه",
+    primaryCta: { label: "مشاهده کفش مردانه", href: "/collections/men" },
+    secondaryCta: { label: "محصولات جدید", href: "/collections/fall-1405" },
+  },
 ]
 
-const categories = [
-  { name: "کفش مردانه", slug: "shoe", icon: "👞", count: "۲۴۵ کالا", color: "bg-blue-500", sub: ["رسمی", "ورزشی", "کجوال", "بوت", "صندل"] },
-  { name: "کفش زنانه", slug: "shoe", icon: "👠", count: "۱۸۹ کالا", color: "bg-pink-500", sub: ["پاشنه", "فلت", "بوت", "ورزشی", "صندل"] },
-  { name: "کیف دستی", slug: "bag", icon: "👜", count: "۱۵۶ کالا", color: "bg-purple-500", sub: ["چرم", "کैनوس", "پارتی", "کار"] },
-  { name: "کیف کتف", slug: "bag", icon: "🎒", count: "۹۸ کالا", color: "bg-orange-500", sub: ["بک‌پک", "م سنگر", "لپ‌تاپ", "مدرسه"] },
-  { name: "کیف پول", slug: "accessory", icon: "👛", count: "۶۷ کالا", color: "bg-green-500", sub: ["مردانه", "زنانه", "کارت‌خوان", "سکه"] },
-  { name: "اکسسوری", slug: "accessory", icon: "🧣", count: "۲۳۴ کالا", color: "bg-red-500", sub: ["کمربند", "ساعت", "عینک", "کلاه", "شال"] },
-  { name: "کفش بچه‌گانه", slug: "shoe", icon: "👟", count: "۸۹ کالا", color: "bg-cyan-500", sub: ["مردانه", "زنانه", "ورزشی", "مدرسه"] },
-  { name: "برندها", slug: "brands", icon: "🏷️", count: "۴۵ برند", color: "bg-indigo-500", sub: ["NOVA", "ECCO", "Clarks", "Geox", "Timberland"] },
-]
-
-const flashSaleProducts = [
-  { id: 1, name: "کفش چرم مردانه کلاسیک نوا", price: 3200000, discount: 35, originalPrice: 4900000, image: "/products/shoe-1.jpg", badge: "فروش فوری", rating: 4.8, reviews: 124, isExpress: true },
-  { id: 2, name: "کیف دستی زنانه چرم طباعی", price: 4500000, discount: 25, originalPrice: 6000000, image: "/products/bag-1.jpg", badge: "پرطرفدار", rating: 4.9, reviews: 89, isExpress: true },
-  { id: 3, name: "بوت چرم مردانه چلسی", price: 4200000, discount: 30, originalPrice: 6000000, image: "/products/shoe-4.jpg", badge: "جدید", rating: 4.7, reviews: 56, isExpress: false },
-  { id: 4, name: "کیف کتف مردانه مسنجر", price: 3800000, discount: 20, originalPrice: 4750000, image: "/products/bag-2.jpg", badge: "بهترین فروش", rating: 4.6, reviews: 112, isExpress: true },
-  { id: 5, name: "کفش اسپرت چرم نئوپرن", price: 2800000, discount: 40, originalPrice: 4650000, image: "/products/shoe-2.jpg", badge: "فروش فوری", rating: 4.5, reviews: 78, isExpress: true },
-  { id: 6, name: "کیف لپ‌تاپ چرم Executive", price: 5200000, discount: 15, originalPrice: 6100000, image: "/products/bag-3.jpg", badge: "ویژه", rating: 4.8, reviews: 45, isExpress: true },
-]
-
-const newArrivals = [
-  { id: 7, name: "کفش کتانی زنانه پاشنه پایین", price: 2500000, discount: 10, originalPrice: 2780000, image: "/products/shoe-3.jpg", badge: "جدید", rating: 4.6, reviews: 34, isExpress: false },
-  { id: 8, name: "کیف کروس‌بادی زنانه مینی", price: 3100000, discount: 18, originalPrice: 3780000, image: "/products/bag-4.jpg", badge: "ترند", rating: 4.7, reviews: 28, isExpress: true },
-  { id: 9, name: "کمربند چرم طبیعی مردانه", price: 890000, discount: 22, originalPrice: 1140000, image: "/products/accessory-1.jpg", badge: "جدید", rating: 4.5, reviews: 67, isExpress: false },
-  { id: 10, name: "ساعت مچی چرم زنانه", price: 1850000, discount: 12, originalPrice: 2100000, image: "/products/accessory-2.jpg", badge: "محدود", rating: 4.8, reviews: 23, isExpress: true },
-  { id: 11, name: "کفش رسمی مردانه پرینس", price: 3650000, discount: 8, originalPrice: 3970000, image: "/products/shoe-1.jpg", badge: "جدید", rating: 4.4, reviews: 41, isExpress: false },
-  { id: 12, name: "کیف باک‌پک چرم ضد آب", price: 4200000, discount: 28, originalPrice: 5800000, image: "/products/bag-2.jpg", badge: "جدید", rating: 4.6, reviews: 19, isExpress: true },
-]
-
-const bestSellers = [
-  { id: 13, name: "کفش چرم مردانه کلاسیک", price: 3200000, discount: 15, originalPrice: 3760000, image: "/products/shoe-1.jpg", badge: "بestseller", rating: 4.9, reviews: 456, isExpress: true },
-  { id: 14, name: "کیف دستی چرم زنانه", price: 4500000, discount: 10, originalPrice: 5000000, image: "/products/bag-1.jpg", badge: "بestseller", rating: 4.8, reviews: 312, isExpress: true },
-  { id: 15, name: "بوت چرم چلسی", price: 4200000, discount: 12, originalPrice: 4770000, image: "/products/shoe-4.jpg", badge: "بestseller", rating: 4.7, reviews: 278, isExpress: true },
-  { id: 16, name: "کیف کتف مسنجر", price: 3800000, discount: 8, originalPrice: 4130000, image: "/products/bag-2.jpg", badge: "بestseller", rating: 4.6, reviews: 195, isExpress: false },
-  { id: 17, name: "کفش اسپرت نئوپرن", price: 2800000, discount: 20, originalPrice: 3500000, image: "/products/shoe-2.jpg", badge: "بestseller", rating: 4.7, reviews: 234, isExpress: true },
-  { id: 18, name: "کیف لپ‌تاپ Executive", price: 5200000, discount: 5, originalPrice: 5470000, image: "/products/bag-3.jpg", badge: "بestseller", rating: 4.8, reviews: 167, isExpress: true },
+const featuredCategories = [
+  { name: "کفش مردانه", slug: "shoe", count: "۲۴۵ محصول", image: "/products/shoe-1.jpg", href: "/collections/men" },
+  { name: "کیف زنانه", slug: "bag", count: "۱۵۶ محصول", image: "/products/bag-1.jpg", href: "/collections/women" },
+  { name: "اکسسوری", slug: "accessory", count: "۲۳۴ محصول", image: "/products/accessory-1.jpg", href: "/category/accessory" },
 ]
 
 const brands = [
-  { name: "NOVA", logo: "/brands/nova.svg", count: "۴۵ کالا" },
-  { name: "ECCO", logo: "/brands/ecco.svg", count: "۳۲ کالا" },
-  { name: "Clarks", logo: "/brands/clarks.svg", count: "۲۸ کالا" },
-  { name: "Geox", logo: "/brands/geox.svg", count: "۲۲ کالا" },
-  { name: "Timberland", logo: "/brands/timberland.svg", count: "۱۹ کالا" },
-  { name: "Skechers", logo: "/brands/skechers.svg", count: "۳۵ کالا" },
-  { name: "Adidas", logo: "/brands/adidas.svg", count: "۴۱ کالا" },
-  { name: "Nike", logo: "/brands/nike.svg", count: "۳۸ کالا" },
-  { name: "Puma", logo: "/brands/puma.svg", count: "۲۵ کالا" },
-  { name: "Cat Footwear", logo: "/brands/cat.svg", count: "۱۵ کالا" },
+  { name: "NOVA", count: "۴۵ کالا", href: "/category/shoe" },
+  { name: "ECCO", count: "۳۲ کالا", href: "/category/shoe" },
+  { name: "Clarks", count: "۲۸ کالا", href: "/collections/formal" },
+  { name: "Geox", count: "۲۲ کالا", href: "/collections/sport" },
+  { name: "Timberland", count: "۱۹ کالا", href: "/category/bag" },
+  { name: "Skechers", count: "۳۵ کالا", href: "/collections/sport" },
 ]
+
+type HomeProduct = {
+  id: string
+  slug: string
+  name: string
+  price: number
+  finalPrice: number
+  discount: number
+  images: string[]
+  categoryName?: string
+  badge?: string
+  rating?: number
+  reviews?: number
+  isExpress?: boolean
+  stock?: number
+}
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("fa-IR").format(price)
 }
 
-function ProductCard({ product, compact = false }: { product: any; compact?: boolean }) {
-  const finalPrice = product.price
-  const hasDiscount = product.discount > 0
-
-  return (
-    <Link
-      href={`/product/${product.id}`}
-      className={cn(
-        "card-dk group relative overflow-hidden flex flex-col h-full transition-all duration-200",
-        compact && "min-w-[160px] w-[160px] flex-shrink-0"
-      )}
-    >
-      <div className="relative aspect-square overflow-hidden bg-neutral-50">
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-          sizes={compact ? "160px" : "(max-width: 640px) 100vw, (max-width: 1024px) 25vw, 16vw"}
-        />
-        {product.badge && (
-          <span className="absolute top-2 right-2 badge badge-primary text-xs px-2 py-1">
-            {product.badge}
-          </span>
-        )}
-        {hasDiscount && (
-          <span className="absolute top-2 left-2 badge badge-orange text-xs px-2 py-1">
-            -{product.discount}%
-          </span>
-        )}
-
-        {/* Quick Actions */}
-        <div className="absolute bottom-2 left-2 right-2 flex gap-2 opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0">
-          <button
-            className="flex-1 btn-primary py-1.5 text-xs gap-1"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); alert("افزودن به سبد خرید") }}
-          >
-            <ShoppingCart className="h-3.5 w-3.5" />
-            سبد
-          </button>
-          <button
-            className="btn-ghost p-1.5 rounded-full w-9 h-9"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); alert("افزودن به علاقه‌مندی‌ها") }}
-            aria-label="افزودن به علاقه‌مندی‌ها"
-          >
-            <Heart className="h-4 w-4 text-neutral-600 group-hover:text-error-500" />
-          </button>
-        </div>
-      </div>
-
-      <div className="p-3 flex-1 flex flex-col min-h-0">
-        <h3 className="font-medium text-neutral-900 truncate-2 group-hover:text-primary-600 transition-colors mb-1.5 line-clamp-2">
-          {product.name}
-        </h3>
-
-        <div className="flex items-center gap-1.5 mb-2">
-          <Star className="h-3.5 w-3.5 fill-warning-500 text-warning-500" />
-          <span className="text-xs text-neutral-600">{product.rating}</span>
-          <span className="text-xs text-neutral-400">({product.reviews})</span>
-        </div>
-
-        <div className="flex items-baseline gap-2 mt-auto">
-          <span className="font-bold text-neutral-900 text-lg">{formatPrice(finalPrice)}</span>
-          {hasDiscount && (
-            <span className="text-xs text-neutral-400 line-through">{formatPrice(product.originalPrice)}</span>
-          )}
-        </div>
-
-        {product.isExpress && (
-          <div className="flex items-center gap-1 text-xs text-success-600 mt-2">
-            <Truck className="h-3.5 w-3.5" />
-            <span>ارسال 익سپرس</span>
-          </div>
-        )}
-      </div>
-    </Link>
-  )
+function mapApiProduct(p: any): HomeProduct {
+  const images = Array.isArray(p.images) ? p.images : p.images ? p.images.split(",") : []
+  const seed = (p.slug ?? p.name ?? "").length
+  const reviews = 10 + (seed % 90)
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    price: Number(p.price),
+    finalPrice: Number(p.finalPrice ?? Math.round(Number(p.price) * (1 - (p.discount ?? 0) / 100))),
+    discount: p.discount ?? 0,
+    images,
+    categoryName: p.category?.name,
+    badge: p.isNew ? "جدید" : p.isFeatured ? "ویژه" : undefined,
+    rating: 5,
+    reviews,
+    isExpress: Boolean(p.isFire),
+    stock: Number(p.stock ?? 0),
+  }
 }
 
-function CategoryCard({ category }: { category: typeof categories[0] }) {
+function SectionHeading({
+  title,
+  subtitle,
+  href,
+}: {
+  title: string
+  subtitle?: string
+  href?: string
+}) {
   return (
-    <Link
-      href={`/category/${category.slug}`}
-      className="card-dk p-4 flex flex-col items-center text-center group hover-lift"
-    >
-      <div className={cn("w-14 h-14 rounded-xl flex items-center justify-center mb-3 text-2xl", category.color)}>
-        <span>{category.icon}</span>
-      </div>
-      <h3 className="font-bold text-neutral-900 text-sm mb-0.5 group-hover:text-primary-600 transition-colors">
-        {category.name}
-      </h3>
-      <p className="text-xs text-neutral-500">{category.count}</p>
-      <div className="mt-2 flex flex-wrap justify-center gap-1">
-        {category.sub.slice(0, 3).map((sub) => (
-          <span key={sub} className="text-[10px] text-neutral-500 hover:text-primary-600 transition-colors px-1.5 py-0.5 rounded">
-            {sub}
-          </span>
-        ))}
-      </div>
-    </Link>
-  )
-}
-
-function Carousel({ children, className }: { children: React.ReactNode; className?: string }) {
-  const [scrollX, setScrollX] = useState(0)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [showLeft, setShowLeft] = useState(false)
-  const [showRight, setShowRight] = useState(true)
-
-  const scrollLeft = () => {
-    if (containerRef.current) {
-      containerRef.current.scrollBy({ left: -320, behavior: "smooth" })
-    }
-  }
-
-  const scrollRight = () => {
-    if (containerRef.current) {
-      containerRef.current.scrollBy({ left: 320, behavior: "smooth" })
-    }
-  }
-
-  const handleScroll = () => {
-    if (containerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = containerRef.current
-      setShowLeft(scrollLeft > 10)
-      setShowRight(scrollLeft + clientWidth < scrollWidth - 10)
-    }
-  }
-
-  return (
-    <div className={cn("relative", className)}>
-      {showLeft && (
-        <button
-          onClick={scrollLeft}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/90 backdrop-blur border border-neutral-200 rounded-r-lg flex items-center justify-center shadow-lg hover:bg-neutral-50 transition-colors"
-          aria-label="اسکرول به چپ"
-        >
-          <ChevronRight className="h-5 w-5 text-neutral-700" />
-        </button>
-      )}
-
-      <div
-        ref={containerRef}
-        onScroll={handleScroll}
-        className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 -ml-4 px-4"
-        style={{ scrollSnapType: "x mandatory" }}
-      >
-        {children}
-      </div>
-
-      {showRight && (
-        <button
-          onClick={scrollRight}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-20 bg-white/90 backdrop-blur border border-neutral-200 rounded-l-lg flex items-center justify-center shadow-lg hover:bg-neutral-50 transition-colors"
-          aria-label="اسکرول به راست"
-        >
-          <ChevronLeft className="h-5 w-5 text-neutral-700" />
-        </button>
-      )}
-    </div>
-  )
-}
-
-function SectionHeader({ title, href, icon }: { title: string; href?: string; icon?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between mb-4">
-      <div className="flex items-center gap-2">
-        {icon && <span className="text-xl">{icon}</span>}
-        <h2 className="font-bold text-xl text-neutral-900">{title}</h2>
+    <div className="mb-8 flex items-end justify-between gap-4">
+      <div>
+        <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-gold-muted-500">
+          <Tag className="h-3.5 w-3.5" />
+          {subtitle}
+        </p>
+        <h2 className="text-2xl font-bold text-black-900 lg:text-3xl">{title}</h2>
       </div>
       {href && (
-        <Link href={href} className="btn-ghost text-sm">
+        <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-leather-600 transition-colors hover:text-black-900">
           مشاهده همه
           <ChevronLeft className="h-4 w-4" />
         </Link>
@@ -265,176 +135,276 @@ function SectionHeader({ title, href, icon }: { title: string; href?: string; ic
   )
 }
 
-function FlashSaleTimer() {
-  const [timeLeft, setTimeLeft] = useState({ hours: 12, minutes: 34, seconds: 56 })
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        let { hours, minutes, seconds } = prev
-        if (seconds > 0) {
-          seconds--
-        } else if (minutes > 0) {
-          minutes--
-          seconds = 59
-        } else if (hours > 0) {
-          hours--
-          minutes = 59
-          seconds = 59
-        } else {
-          return { hours: 0, minutes: 0, seconds: 0 }
-        }
-        return { hours, minutes, seconds }
-      })
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
+function ProductCard({ product }: { product: HomeProduct }) {
+  const { addToCart, toggleFavorite, isFavorite } = useCart()
+  const hasDiscount = product.discount > 0
+  const imageSrc = product.images?.[0] || "/products/shoe-1.jpg"
+  const hoverImage = product.images?.[1] || imageSrc
+  const isOutOfStock = Number(product.stock ?? 1) <= 0
+  const favorited = isFavorite(product.id)
 
   return (
-    <div className="flex items-center gap-1 bg-primary-500 text-white rounded-lg px-3 py-1.5">
-      <Flame className="h-4 w-4" />
-      <span className="font-bold text-sm">فروش فوری تمام می‌شود در</span>
-      <span className="font-mono font-bold bg-white/20 px-1.5 rounded">{String(timeLeft.hours).padStart(2, "0")}</span>
-      <span className="font-mono font-bold">:</span>
-      <span className="font-mono font-bold bg-white/20 px-1.5 rounded">{String(timeLeft.minutes).padStart(2, "0")}</span>
-      <span className="font-mono font-bold">:</span>
-      <span className="font-mono font-bold bg-white/20 px-1.5 rounded">{String(timeLeft.seconds).padStart(2, "0")}</span>
-    </div>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-leather-100/70 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-card-hover hover:ring-leather-200">
+      <Link href={`/product/${product.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-cream-50 lg:aspect-[5/6]">
+        <Image
+          src={imageSrc}
+          alt={product.name}
+          fill
+          className={cn(
+            "object-cover transition-all duration-500 group-hover:opacity-0",
+            hoverImage !== imageSrc ? "opacity-100" : ""
+          )}
+          sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
+        />
+        {hoverImage !== imageSrc && (
+          <Image
+            src={hoverImage}
+            alt=""
+            fill
+            className="absolute inset-0 object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-[1.05]"
+            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
+          />
+        )}
+
+        {isOutOfStock && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/55">
+            <span className="rounded-full bg-black-900 px-3 py-1.5 text-xs font-semibold text-cream-50">
+              ناموجود
+            </span>
+          </div>
+        )}
+
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          {product.badge && (
+            <span className="rounded-full border border-white/70 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-leather-800 backdrop-blur">
+              {product.badge}
+            </span>
+          )}
+          <button
+            className={cn(
+              "ml-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-white/80 backdrop-blur-md transition-colors hover:bg-white/90",
+              favorited ? "text-error" : "text-leather-700 hover:text-error"
+            )}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              toggleFavorite({
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: product.finalPrice,
+                image: product.images?.[0],
+              })
+              toast.success(favorited ? "از علاقه‌مندی‌ها حذف شد" : "به علاقه‌مندی‌ها اضافه شد")
+            }}
+            aria-label={favorited ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            aria-pressed={favorited}
+          >
+            <Heart className={cn("h-4 w-4", favorited && "fill-current")} />
+          </button>
+        </div>
+
+        {hasDiscount && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black-900 px-2.5 py-1 text-xs font-semibold text-cream-50">
+            {product.discount}٪ تخفیف
+          </span>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2.5 p-4 lg:gap-2.5 lg:p-4">
+        <Link href={`/product/${product.slug}`}>
+          <h3 className="line-clamp-2 min-h-[44px] text-sm font-semibold leading-6 text-black-900 transition-colors group-hover:text-leather-700 lg:min-h-[38px] lg:text-[13px] lg:leading-5">
+            {product.name}
+          </h3>
+        </Link>
+
+        <div className="flex items-center gap-1.5 text-xs text-leather-600">
+          <Star className="h-3.5 w-3.5 fill-gold-muted-400 text-gold-muted-400" />
+          <span className="font-medium">{product.rating}</span>
+          {product.categoryName && <span className="text-leather-400">· {product.categoryName}</span>}
+          {product.isExpress && (
+            <span className="mr-auto inline-flex items-center gap-1 rounded-full bg-cream-50 px-2 py-0.5 text-[11px] text-leather-600">
+              <Truck className="h-3 w-3" />
+              ارسال سریع
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-leather-50 pt-3">
+          <div>
+            <p className="text-base font-extrabold text-black-900 lg:text-sm">
+              <span className="text-leather-600">{formatPrice(product.finalPrice)}</span> تومان
+            </p>
+            {hasDiscount && (
+              <p className="mt-0.5 text-xs text-leather-400 line-through">{formatPrice(product.price)} تومان</p>
+            )}
+          </div>
+          <button
+            disabled={isOutOfStock}
+            className="inline-flex h-10 min-w-[104px] items-center justify-center gap-1.5 rounded-xl bg-black-900 px-3 text-sm font-semibold text-cream-50 transition-colors hover:bg-leather-800 disabled:cursor-not-allowed disabled:opacity-50 lg:h-9 lg:min-w-[84px] lg:rounded-lg lg:px-2 lg:text-xs"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              addToCart({
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: product.finalPrice,
+                image: product.images?.[0],
+              })
+              toast.success("به سبد خرید اضافه شد")
+            }}
+          >
+            <ShoppingCart className="h-4 w-4" />
+            افزودن
+          </button>
+        </div>
+      </div>
+    </article>
   )
 }
 
 export default function HomePage() {
-  const [currentBanner, setCurrentBanner] = useState(0)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [bestSellers, setBestSellers] = useState<HomeProduct[]>([])
+  const [newArrivals, setNewArrivals] = useState<HomeProduct[]>([])
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentBanner((prev) => (prev + 1) % banners.length)
-    }, 5000)
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length)
+    }, 5500)
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      try {
+        const [featuredRes, newRes] = await Promise.all([
+          fetch("/api/products?featured=true&sortBy=newest"),
+          fetch("/api/products?isNew=true&sortBy=newest"),
+        ])
+        const featured = featuredRes.ok ? (await featuredRes.json()).products ?? [] : []
+        const fresh = newRes.ok ? (await newRes.json()).products ?? [] : []
+        if (cancelled) return
+        if (featured.length) setBestSellers(featured.map(mapApiProduct).slice(0, 8))
+        if (fresh.length) setNewArrivals(fresh.map(mapApiProduct).slice(0, 4))
+      } catch (e) {
+        console.error("Error loading products:", e)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const slide = heroSlides[activeSlide]
+
   return (
     <>
-      {/* Hero Banner Carousel */}
-      <section className="relative mb-6">
-        <div className="relative h-[380px] lg:h-[480px] overflow-hidden rounded-xl">
-          {banners.map((banner, index) => (
-            <div
-              key={banner.id}
-              className={cn(
-                "absolute inset-0 transition-opacity duration-500",
-                index === currentBanner ? "opacity-100 z-10" : "opacity-0 z-0"
-              )}
-            >
-              <Link href={banner.link} className="block h-full">
-                <Image
-                  src={banner.image}
-                  alt={banner.title}
-                  fill
-                  className="object-cover"
-                  priority={index === 0}
-                  sizes="100vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-l from-neutral-900/60 via-neutral-900/20 to-transparent" />
-                <div className="absolute right-8 bottom-8 left-8 lg:right-12 lg:bottom-12 lg:left-auto lg:w-1/3">
-                  <span className="inline-block bg-white/90 backdrop-blur text-neutral-900 text-sm font-semibold rounded-full px-3 py-1 mb-2">
-                    {banner.subtitle}
-                  </span>
-                  <h2 className="text-3xl lg:text-4xl font-bold text-white mb-3 leading-tight">
-                    {banner.title}
-                  </h2>
-                  <Button variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100">
-                    خرید الان
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                </div>
-              </Link>
-            </div>
-          ))}
-
-          {/* Banner Indicators */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-            {banners.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentBanner(index)}
-                className={cn(
-                  "w-2 h-2 rounded-full transition-all",
-                  index === currentBanner
-                    ? "bg-white w-6"
-                    : "bg-white/50 hover:bg-white"
-                )}
-                aria-label={`اسلاید ${index + 1}`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Categories Grid */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <SectionHeader title="دسته‌بندی‌ها" icon="📂" href="/categories" />
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-            {categories.map((category) => (
-              <CategoryCard key={category.name} category={category} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Flash Sale */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center">
-                <Flame className="h-5 w-5 text-white" />
-              </div>
-              <h2 className="font-bold text-xl text-neutral-900">فروش فوری</h2>
-            </div>
-            <FlashSaleTimer />
-          </div>
-          <Carousel>
-            {flashSaleProducts.map((product) => (
-              <ProductCard key={product.id} product={product} compact />
-            ))}
-          </Carousel>
-        </div>
-      </section>
-
-      {/* Promotional Banners Grid */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="border-b border-leather-100 bg-cream-50/70">
+        <div className="container-luxury py-5">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm text-leather-700 sm:grid-cols-4 lg:gap-x-8">
             {[
-              { title: "کفش مردانه", subtitle: "تا ۵۰٪ تخفیف", image: "/promo/shoe-men.jpg", href: "/category/shoe?gender=men", color: "from-blue-500 to-blue-600" },
-              { title: "کیف زنانه", subtitle: "کالکشن جدید", image: "/promo/bag-women.jpg", href: "/category/bag?gender=women", color: "from-pink-500 to-pink-600" },
-              { title: "اکسسوری", subtitle: "ارزان‌ترین‌ها", image: "/promo/accessory.jpg", href: "/category/accessory", color: "from-green-500 to-green-600" },
-              { title: "برندها", subtitle: "محصولات اورجینال", image: "/promo/brands.jpg", href: "/brands", color: "from-purple-500 to-purple-600" },
-            ].map((promo, i) => (
-              <Link
-                key={i}
-                href={promo.href}
-                className={cn(
-                  "relative aspect-[4/3] rounded-xl overflow-hidden group",
-                  promo.color
-                )}
-              >
-                <Image
-                  src={promo.image}
-                  alt={promo.title}
-                  fill
-                  className="object-cover opacity-20 group-hover:opacity-30 transition-opacity duration-300"
-                  sizes="(max-width: 640px) 100vw, 25vw"
-                />
-                <div className="absolute inset-0 flex flex-col items-start justify-end p-5 text-white z-10">
-                  <span className="text-sm font-medium mb-1">{promo.subtitle}</span>
-                  <h3 className="font-bold text-xl lg:text-2xl">{promo.title}</h3>
-                  <span className="mt-2 text-sm font-medium opacity-80 hover:opacity-100 transition-opacity">
-                    مشاهده مجموعه
-                    <ChevronLeft className="h-4 w-4 inline ml-1" />
-                  </span>
+              { icon: Truck, title: "ارسال رایگان", subtitle: "بالای ۲ میلیون" },
+              { icon: BadgeCheck, title: "اصالت ۱۰۰٪", subtitle: "تضمین کالا" },
+              { icon: RotateCcw, title: "مرجوعی ۷ روزه", subtitle: "خرید مطمئن" },
+              { icon: Headphones, title: "پشتیبانی ۲۴/۷", subtitle: "همیشه پاسخگو" },
+            ].map((item) => (
+              <div key={item.title} className="flex items-center gap-3">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-leather-700 shadow-card ring-1 ring-leather-100">
+                  <item.icon className="h-4 w-4" />
+                </span>
+                <div className="leading-tight">
+                  <p className="font-semibold text-black-900">{item.title}</p>
+                  <p className="mt-0.5 text-xs text-leather-500">{item.subtitle}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="container-luxury py-8 lg:py-12">
+          <div className="grid items-stretch gap-5 lg:grid-cols-5">
+            <div className="relative overflow-hidden rounded-3xl ring-1 ring-black-900/10 lg:col-span-3">
+              <Image
+                src={slide.image}
+                alt={slide.title}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-cover opacity-70"
+              />
+              <div className="absolute inset-0 bg-gradient-to-l from-black-900/85 via-black-900/55 to-black-900/20" />
+              <div className="relative z-10 flex h-full min-h-[380px] flex-col justify-end p-6 text-cream-50 lg:min-h-[520px] lg:p-10">
+                <p className="mb-4 inline-flex w-fit rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+                  {slide.eyebrow}
+                </p>
+                <h1 className="whitespace-pre-line text-4xl font-bold leading-tight lg:text-6xl">{slide.title}</h1>
+                <p className="mt-4 max-w-md text-sm text-cream-100 lg:text-base">{slide.subtitle}</p>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link href={slide.primaryCta.href} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-cream-50 bg-cream-50 px-5 text-sm font-semibold text-black-900 transition-colors hover:bg-cream-100">
+                    {slide.primaryCta.label}
+                    <ChevronLeft className="h-4 w-4" />
+                  </Link>
+                  <Link href={slide.secondaryCta.href} className="inline-flex h-11 items-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-cream-50 backdrop-blur transition-colors hover:bg-white/20">
+                    {slide.secondaryCta.label}
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-center gap-4 lg:col-span-2">
+              {heroSlides.map((item, index) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "flex items-center gap-4 rounded-2xl p-3 transition-all",
+                    activeSlide === index ? "bg-black-900 text-cream-50 ring-1 ring-black-900" : "bg-transparent ring-1 ring-transparent hover:bg-cream-50"
+                  )}
+                >
+                  <button onClick={() => setActiveSlide(index)} className="flex w-full items-center gap-4 text-right">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+                      <Image src={item.image} alt={item.title} fill className="object-cover" sizes="64px" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("text-xs", activeSlide === index ? "text-cream-200" : "text-leather-500")}>{item.eyebrow}</p>
+                      <p className={cn("mt-1 line-clamp-2 text-sm font-semibold", activeSlide === index ? "text-cream-50" : "text-black-900")}>{item.title.replace("\n", " ")}</p>
+                    </div>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-leather-100 bg-cream-50/50">
+        <div className="container-luxury py-10">
+          <SectionHeading title="دسته‌بندی‌های اصلی" subtitle="با یک نگاه مسیر خریدت را انتخاب کن" href="/category/shoe" />
+          <div className="grid gap-6 md:grid-cols-3">
+            {featuredCategories.map((category) => (
+              <Link key={category.name} href={category.href} className="group block overflow-hidden rounded-3xl bg-cream-100 ring-1 ring-transparent transition-all hover:ring-cream-300">
+                <div className="relative aspect-[16/10] overflow-hidden bg-cream-50">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black-900/70 via-black-900/25 to-transparent" />
+                  <div className="absolute inset-x-5 bottom-5 text-cream-50">
+                    <h3 className="text-2xl font-bold">{category.name}</h3>
+                    <p className="mt-1 text-sm text-cream-100">{category.count}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-gold-muted-300 transition-colors group-hover:text-gold-muted-200">
+                      مشاهده مجموعه
+                      <ArrowLeft className="h-4 w-4" />
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}
@@ -442,99 +412,106 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* New Arrivals */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <SectionHeader title="نوافتدها" href="/new-arrivals" icon={<Gift className="h-5 w-5" />} />
-          <Carousel>
+      <section className="bg-white">
+        <div className="container-luxury py-12">
+          <SectionHeading title="پرفروش‌ترین‌ها" subtitle="محبوب‌ترین انتخاب‌های مشتریان NOVA" href="/collections/formal" />
+          <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0">
+            <div className="grid min-w-max auto-cols-[40vw] grid-flow-col gap-4 sm:min-w-0 sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-8 lg:gap-3">
+              {bestSellers.map((product) => (
+                <div key={product.id} className="w-[40vw] sm:w-auto">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-cream-50/70">
+        <div className="container-luxury py-10">
+          <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-leather-900 p-5 shadow-luxury lg:grid-cols-2 lg:p-10">
+            <div className="relative min-h-[250px] overflow-hidden rounded-2xl">
+              <Image src="/products/bag-1.jpg" alt="Featured Collection" fill className="object-cover opacity-40 transition-transform duration-700 hover:scale-105" sizes="(max-width: 1024px) 100vw, 50vw" />
+              <div className="absolute inset-0 bg-gradient-to-l from-leather-900/95 to-leather-900/30" />
+            </div>
+            <div className="flex flex-col justify-center">
+              <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold-muted-500/15 px-3 py-1 text-xs font-semibold text-gold-muted-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                کمپین ویژه هفته
+              </p>
+              <h3 className="mt-4 text-3xl font-bold text-cream-50 lg:text-4xl">کالکشن Signature Leather</h3>
+              <p className="mt-3 text-sm leading-7 text-cream-200 lg:text-base">
+                انتخابی محدود از کیف و کفش چرم طبیعی با رنگ‌بندی ویژه و تخفیف اختصاصی برای مدت کوتاه.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/collections/fall-1405" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-cream-50 px-6 text-sm font-semibold text-black-900 transition-colors hover:bg-cream-100">
+                  مشاهده کمپین
+                  <ChevronLeft className="h-4 w-4" />
+                </Link>
+                <Link href="/category/bag" className="inline-flex h-11 items-center rounded-xl border border-cream-50/30 px-6 text-sm font-semibold text-cream-50 transition-colors hover:border-cream-50/60 hover:bg-white/10">
+                  خرید کیف
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="container-luxury py-12">
+          <SectionHeading title="نوآوردها" subtitle="محصولات تازه‌وارد با موجودی محدود" href="/collections/fall-1405" />
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
             {newArrivals.map((product) => (
-              <ProductCard key={product.id} product={product} compact />
+              <ProductCard key={product.id} product={product} />
             ))}
-          </Carousel>
+          </div>
         </div>
       </section>
 
-      {/* Best Sellers */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <SectionHeader title="پرفروش‌ترین‌ها" href="/best-sellers" icon={<Crown className="h-5 w-5 text-warning-500" />} />
-          <Carousel>
-            {bestSellers.map((product) => (
-              <ProductCard key={product.id} product={product} compact />
-            ))}
-          </Carousel>
-        </div>
-      </section>
-
-      {/* Brands Carousel */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <SectionHeader title="برندهای محبوب" href="/brands" icon={<Tag className="h-5 w-5" />} />
-          <Carousel className="gap-6">
+      <section className="border-y border-leather-100 bg-cream-50/60">
+        <div className="container-luxury py-10">
+          <SectionHeading title="برندهای محبوب" subtitle="برندهایی که مشتریان ما بیشترین اعتماد را به آن‌ها دارند" href="/collections/natural-leather" />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             {brands.map((brand) => (
               <Link
                 key={brand.name}
-                href={`/brand/${brand.name.toLowerCase()}`}
-                className="card-dk min-w-[120px] w-[120px] flex-shrink-0 flex flex-col items-center justify-center p-4 gap-2 hover-lift"
+                href={brand.href}
+                className="group px-2 text-center transition-colors"
               >
-                <div className="w-20 h-20 rounded-lg bg-neutral-100 flex items-center justify-center">
-                  <span className="font-bold text-neutral-700 text-lg">{brand.name}</span>
-                </div>
-                <span className="text-xs text-neutral-500">{brand.count}</span>
-              </Link>
-            ))}
-          </Carousel>
-        </div>
-      </section>
-
-      {/* Features / Services */}
-      <section className="mb-6 bg-primary-50">
-        <div className="container-dk py-10">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: Truck, title: "ارسال رایگان", desc: "سفارش‌های بالای ۲ میلیون تومان" },
-              { icon: BadgeCheck, title: "اصالت کالا", desc: "۱۰۰٪ اورجینال تضمین شده" },
-              { icon: RotateCcw, title: "استبدال ۷ روزه", desc: "بدون پرسش و شرط" },
-              { icon: Shield, title: "پشتیبانی ۲۴/۷", desc: "همیشه در خدمتیم" },
-            ].map((feature) => (
-              <Link key={feature.title} href="#" className="flex items-center gap-4 p-4 bg-white rounded-xl hover-lift">
-                <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
-                  <feature.icon className="h-6 w-6 text-primary-600" />
-                </div>
-                <div>
-                  <p className="font-bold text-neutral-900">{feature.title}</p>
-                  <p className="text-sm text-neutral-500">{feature.desc}</p>
-                </div>
+                <p className="text-xl font-bold text-black-900 transition-colors group-hover:text-leather-700">{brand.name}</p>
+                <span className="mx-auto mt-2 block h-px w-8 bg-leather-200 transition-all duration-300 group-hover:w-14 group-hover:bg-gold-muted-400" />
+                <p className="mt-2 text-xs text-leather-500">{brand.count}</p>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Newsletter */}
-      <section className="mb-6">
-        <div className="container-dk">
-          <div className="card-dk bg-gradient-to-r from-primary-600 to-primary-700 p-6 lg:p-10 text-white relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-1/2 h-full opacity-5">
-              <Image src="/patterns/noise.png" alt="" fill className="object-cover" />
-            </div>
-            <div className="relative z-10 max-w-xl">
-              <h2 className="font-bold text-2xl lg:text-3xl mb-3">عضو خبرنامه نووا شوید</h2>
-              <p className="text-primary-100 mb-6 leading-relaxed">
-                تخفیف‌های اختصاصی، اخبار کالکشن‌های جدید و پیشنهادهای ویژه را اولین‌ها باشید که دریافت می‌کنید.
+      <section className="bg-white">
+        <div className="container-luxury py-16 lg:py-20">
+          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] bg-black-900 px-6 py-12 text-center text-cream-50 lg:px-12">
+            <div className="pointer-events-none absolute -top-24 start-0 h-64 w-64 rounded-full bg-gold-muted-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 end-0 h-64 w-64 rounded-full bg-leather-600/30 blur-3xl" />
+            <div className="relative">
+              <p className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-gold-muted-500/15 text-gold-muted-300">
+                <Crown className="h-5 w-5" />
               </p>
-              <form className="flex gap-2 max-w-md" action="/newsletter" method="POST">
+              <h2 className="text-3xl font-bold lg:text-4xl">خبرنامه NOVA</h2>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-cream-200 lg:text-base">
+                از جدیدترین کالکشن‌ها، پیشنهادهای ویژه و تخفیف‌های محدود زودتر از همه باخبر شوید.
+              </p>
+              <form className="mx-auto mt-8 flex max-w-md flex-col gap-2 sm:flex-row" action="/newsletter" method="POST">
                 <input
                   type="email"
-                  placeholder="آدرس ایمیل شما"
-                  className="input-dk flex-1 bg-white/10 border-white/20 text-white placeholder-primary-200 focus:bg-white/20"
+                  placeholder="ایمیل شما"
+                  className="h-12 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-cream-50 placeholder:text-cream-200/70 focus:border-gold-muted-400 focus:bg-white/15 focus:outline-none"
                   required
                 />
-                <button type="submit" className="btn-secondary bg-white text-primary-600 hover:bg-primary-50 whitespace-nowrap">
-                  اشتراک‌گذاری
+                <button type="submit" className="inline-flex h-12 items-center justify-center rounded-xl bg-cream-50 px-6 text-sm font-semibold text-black-900 transition-colors hover:bg-cream-100">
+                  عضویت در خبرنامه
                 </button>
               </form>
-              <p className="text-primary-200 text-xs mt-3">اسپم نمی‌فرستیم. هر زمان خواستید می‌توانید لغو اشتراک کنید.</p>
+              <p className="mt-4 text-xs text-cream-200/60">با عضویت، اولین نفری باشید که از تخفیف‌های ویژه مطلع می‌شود.</p>
             </div>
           </div>
         </div>

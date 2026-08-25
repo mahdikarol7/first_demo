@@ -15,18 +15,50 @@ import {
   Shield,
   Headphones,
   ChevronDown,
+  ChevronLeft,
   Home,
   Grid,
   Bell,
   MapPin,
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
+import { useCart } from "@/components/cart/CartContext"
 import { cn } from "@/lib/utils"
 
 const mainCategories = [
-  { name: "کفش", href: "/category/shoe", icon: "👟", children: ["کفش مردانه", "کفش زنانه", "کفش بچه‌گانه", "کفش ورزشی", "کفش رسمی", "کفش کلاسیک", "بوت", "صندل"] },
-  { name: "کیف", href: "/category/bag", icon: "👜", children: ["کیف دستی", "کیف کتف", "کیف باک‌پک", "کیف لپ‌تاپ", "کیف مسافرت", "کیف کروس‌بادی", "کیف پول", "کیف مدرس"] },
-  { name: "اکسسوری", href: "/category/accessory", icon: "🧣", children: ["کمربند", "کفش‌نامه", "آویز", "گره‌بند", "ساعت", "عینک آفتابی", "کلاه", "شال"] },
+  {
+    name: "کفش",
+    href: "/category/shoe",
+    icon: "👟",
+    children: [
+      { label: "کفش مردانه", href: "/collections/men" },
+      { label: "کفش زنانه", href: "/collections/women" },
+      { label: "کفش ورزشی", href: "/collections/sport" },
+      { label: "کفش رسمی", href: "/collections/formal" },
+      { label: "همه کفش‌ها", href: "/category/shoe" },
+    ],
+  },
+  {
+    name: "کیف",
+    href: "/category/bag",
+    icon: "👜",
+    children: [
+      { label: "کیف زنانه", href: "/collections/women" },
+      { label: "کیف مردانه", href: "/collections/men" },
+      { label: "کیف چرم طبیعی", href: "/collections/natural-leather" },
+      { label: "همه کیف‌ها", href: "/category/bag" },
+    ],
+  },
+  {
+    name: "اکسسوری",
+    href: "/category/accessory",
+    icon: "🧣",
+    children: [
+      { label: "کمربند", href: "/category/belt" },
+      { label: "ساعت", href: "/category/watch" },
+      { label: "همه اکسسوری‌ها", href: "/category/accessory" },
+    ],
+  },
 ]
 
 const topBarLinks = [
@@ -39,6 +71,7 @@ const topBarLinks = [
 export function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
+  const { cartCount, favorites } = useCart()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null)
@@ -60,24 +93,24 @@ export function Navbar() {
   return (
     <>
       {/* Top Bar */}
-      <div className="bg-neutral-100 border-b border-neutral-200 hidden lg:block">
+      <div className="bg-cream-50 border-b border-leather-100 hidden lg:block">
         <div className="container-dk py-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] font-medium text-neutral-700 leading-6">
+            <div className="flex items-center justify-between gap-8">
               {topBarLinks.map((link, i) => (
-                <span key={i} className="flex items-center gap-1.5 hover:text-primary-600 transition-colors cursor-default">
-                  <link.icon className="h-3.5 w-3.5 text-primary-500" />
+                <span key={i} className="flex items-center gap-2 hover:text-leather-700 transition-colors cursor-default whitespace-nowrap">
+                  <link.icon className="h-3.5 w-3.5 text-gold-muted-600" />
                   {link.label}
                 </span>
               ))}
             </div>
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-primary-500" />
+            <div className="flex items-center gap-5">
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-gold-muted-600" />
                 <span>تهران، ایران</span>
               </span>
-              <Link href="/login" className="hover:text-primary-600 transition-colors">ورود / ثبت‌نام</Link>
-              <Link href="/cart" className="hover:text-primary-600 transition-colors">سبد خرید</Link>
+              <Link href="/login" className="hover:text-leather-700 transition-colors">ورود / ثبت‌نام</Link>
+              <Link href="/cart" className="hover:text-leather-700 transition-colors">سبد خرید</Link>
             </div>
           </div>
         </div>
@@ -85,17 +118,17 @@ export function Navbar() {
 
       {/* Main Header */}
       <header className={cn(
-        "sticky top-0 z-50 bg-white border-b border-neutral-200 transition-all duration-200",
-        isScrolled && "shadow-md"
+        "sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-leather-100 transition-all duration-200",
+        isScrolled && "shadow-luxury"
       )}>
         <div className="container-dk">
           <div className="flex items-center justify-between h-16 lg:h-14 gap-4">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="NOVA - صفحه اصلی">
-              <div className="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center">
-                <span className="font-bold text-white text-lg">ن</span>
+              <div className="w-9 h-9 rounded-lg bg-black-900 flex items-center justify-center">
+                <span className="font-bold text-cream-50 text-lg">ن</span>
               </div>
-              <span className="font-bold text-xl text-neutral-900 hidden sm:block">NOVA</span>
+              <span className="font-bold text-xl text-black-900 hidden sm:block tracking-tight">NOVA</span>
             </Link>
 
             {/* Search Bar */}
@@ -113,7 +146,7 @@ export function Navbar() {
                   autoComplete="off"
                 />
               </div>
-              <button type="submit" className="absolute left-0 top-0 bottom-0 w-12 bg-primary-500 text-white rounded-l-lg flex items-center justify-center hover:bg-primary-600 transition-colors hidden sm:block" aria-label="جستجو">
+              <button type="submit" className="absolute left-0 top-0 bottom-0 w-12 bg-black-900 text-cream-50 rounded-l-lg flex items-center justify-center hover:bg-leather-700 transition-colors hidden sm:block" aria-label="جستجو">
                 <Search className="h-5 w-5" />
               </button>
             </form>
@@ -129,43 +162,56 @@ export function Navbar() {
             </button>
 
             {/* Actions */}
-            <div className="flex items-center gap-1 lg:gap-2 shrink-0">
-              <Link href="/" className="relative p-2 rounded-lg hover:bg-neutral-100 transition-colors" aria-label="خانه">
+            <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
+              <Link href="/" className="icon-tip relative p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" data-tip="خانه" aria-label="خانه">
                 <Home className="h-5 w-5 text-neutral-600" />
               </Link>
 
-              <Link href="/categories" className="relative p-2 rounded-lg hover:bg-neutral-100 transition-colors lg:hidden" aria-label="دسته‌بندی‌ها">
+              <button
+                onClick={() => setIsMobileMenuOpen(true)}
+                className="icon-tip relative p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors lg:hidden"
+                data-tip="دسته‌بندی‌ها"
+                aria-label="دسته‌بندی‌ها"
+              >
                 <Grid className="h-5 w-5 text-neutral-600" />
-              </Link>
+              </button>
 
-              <Link href="/favorites" className="relative p-2 rounded-lg hover:bg-neutral-100 transition-colors" aria-label="علاقه‌مندی‌ها">
+              <Link href="/favorites" className="icon-tip relative p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" data-tip="علاقه‌مندی‌ها" aria-label="علاقه‌مندی‌ها">
                 <Heart className="h-5 w-5 text-neutral-600" />
-                <span className="absolute -top-1 -left-1 bg-primary-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+                {favorites.length > 0 && (
+                  <span className="absolute -top-1 -left-1 bg-gold-muted-500 text-cream-50 text-[10px] font-bold min-w-4 h-4 px-0.5 rounded-full flex items-center justify-center">
+                    {favorites.length}
+                  </span>
+                )}
               </Link>
 
-              <Link href="/cart" className="relative p-2 rounded-lg hover:bg-neutral-100 transition-colors" aria-label="سبد خرید">
+              <Link href="/cart" className="icon-tip relative p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" data-tip="سبد خرید" aria-label="سبد خرید">
                 <ShoppingCart className="h-5 w-5 text-neutral-600" />
-                <span className="absolute -top-1 -left-1 bg-primary-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">2</span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -left-1 bg-gold-muted-500 text-cream-50 text-[10px] font-bold min-w-4 h-4 px-0.5 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
 
-              <Link href="/notifications" className="relative p-2 rounded-lg hover:bg-neutral-100 transition-colors hidden lg:block" aria-label="اعلان‌ها">
+              <Link href="/notifications" className="icon-tip relative p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors hidden lg:block" data-tip="اعلان‌ها" aria-label="اعلان‌ها">
                 <Bell className="h-5 w-5 text-neutral-600" />
               </Link>
 
               <div className="relative" onMouseEnter={() => setActiveMegaMenu("user")} onMouseLeave={() => setActiveMegaMenu(null)}>
-                <Link href="/account" className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-neutral-100 transition-colors" aria-label="حساب کاربری">
+                <Link href="/account" className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" aria-label="حساب کاربری">
                   <User className="h-5 w-5 text-neutral-600" />
                   <span className="hidden lg:block text-sm font-medium text-neutral-700">حساب کاربری</span>
                   <ChevronDown className="h-4 w-4 text-neutral-400 hidden lg:block" />
                 </Link>
                 {activeMegaMenu === "user" && (
-                  <div className="absolute left-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-neutral-200 py-2 animate-scale-in z-50">
-                    <Link href="/account" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50">پروفایل من</Link>
-                    <Link href="/account/orders" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50">سفارش‌ها</Link>
-                    <Link href="/account/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50">علاقه‌مندی‌ها</Link>
-                    <Link href="/account/addresses" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50">آدرس‌ها</Link>
-                    <hr className="my-2 border-neutral-200" />
-                    <button className="block w-full text-right px-4 py-2 text-sm text-error-600 hover:bg-neutral-50">خروج از حساب</button>
+                  <div className="absolute left-0 top-full mt-2 w-48 bg-white rounded-xl shadow-luxury border border-leather-100 py-2 animate-scale-in z-50">
+                    <Link href="/account" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">پروفایل من</Link>
+                    <Link href="/account/orders" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">سفارش‌ها</Link>
+                    <Link href="/account/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">علاقه‌مندی‌ها</Link>
+                    <Link href="/account/addresses" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">آدرس‌ها</Link>
+                    <hr className="my-2 border-leather-100" />
+                    <button className="block w-full text-right px-4 py-2 text-sm text-error-600 hover:bg-cream-50 transition-colors">خروج از حساب</button>
                   </div>
                 )}
               </div>
@@ -173,7 +219,7 @@ export function Navbar() {
           </div>
 
           {/* Category Bar */}
-          <nav className="hidden lg:block border-t border-neutral-200" aria-label="دسته‌بندی‌های اصلی">
+          <nav className="hidden lg:block border-t border-leather-100" aria-label="دسته‌بندی‌های اصلی">
             <div className="flex items-center h-12 overflow-x-auto gap-1 px-2 pb-1" role="tablist">
               <button
                 role="tab"
@@ -181,8 +227,8 @@ export function Navbar() {
                 className={cn(
                   "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap",
                   pathname === "/"
-                    ? "bg-primary-50 text-primary-600"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                    ? "bg-leather-50 text-leather-700"
+                    : "text-neutral-600 hover:bg-cream-50 hover:text-black-900"
                 )}
                 onClick={() => router.push("/")}
               >
@@ -198,8 +244,8 @@ export function Navbar() {
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap",
                       pathname.startsWith(cat.href) || activeMegaMenu === cat.name
-                        ? "bg-primary-50 text-primary-600"
-                        : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                        ? "bg-leather-50 text-leather-700"
+                        : "text-neutral-600 hover:bg-cream-50 hover:text-black-900"
                     )}
                     onClick={() => router.push(cat.href)}
                   >
@@ -212,17 +258,29 @@ export function Navbar() {
                     <div
                       id={`mega-${cat.name}`}
                       role="tabpanel"
-                      className="absolute right-0 top-full mt-1 w-64 bg-white rounded-lg shadow-lg border border-neutral-200 py-2 animate-scale-in z-50"
+                      className="absolute right-0 top-full mt-1 w-80 bg-white rounded-2xl shadow-luxury border border-leather-100 py-3 px-2 animate-scale-in z-50"
                     >
-                      {cat.children.map((child) => (
+                      <div className="px-3 py-2 flex items-center justify-between">
+                        <span className="font-bold text-black-900">{cat.name}</span>
                         <Link
-                          key={child}
-                          href={`${cat.href}?sub=${encodeURIComponent(child)}`}
-                          className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-primary-600"
+                          href={cat.href}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-gold-muted-600 hover:text-black-900 transition-colors"
                         >
-                          {child}
+                          مشاهده همه
+                          <ChevronLeft className="h-3.5 w-3.5" />
                         </Link>
-                      ))}
+                      </div>
+                      <div className="px-1 pb-1 pt-2 flex flex-col">
+                        {cat.children.map((child) => (
+                          <Link
+                            key={child.label}
+                            href={child.href}
+                            className="block px-3 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-black-900 hover:font-medium rounded-lg transition-colors"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -245,7 +303,7 @@ export function Navbar() {
           {/* Mobile Header */}
           <div className="flex items-center justify-between p-4 border-b border-neutral-200 sticky top-0 bg-white z-10">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-black-900 flex items-center justify-center">
                 <span className="font-bold text-white">ن</span>
               </div>
               <span className="font-bold text-xl text-neutral-900">NOVA</span>
@@ -273,7 +331,7 @@ export function Navbar() {
                 className="input-dk pr-10 w-full"
                 autoComplete="off"
               />
-              <button type="submit" className="absolute left-0 top-0 bottom-0 w-12 bg-primary-500 text-white rounded-l-lg flex items-center justify-center">
+              <button type="submit" className="absolute left-0 top-0 bottom-0 w-12 bg-black-900 text-cream-50 rounded-l-lg flex items-center justify-center">
                 <Search className="h-5 w-5" />
               </button>
             </div>
@@ -284,13 +342,13 @@ export function Navbar() {
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-neutral-900">دسته‌بندی‌ها</h3>
             </div>
-            <Link href="/" className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-50 text-primary-600 font-medium">
+            <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-leather-50 text-leather-700 font-medium">
               <Home className="h-5 w-5" />
               خانه
             </Link>
             {mainCategories.map((cat) => (
               <div key={cat.name} className="space-y-1">
-                <Link href={cat.href} className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 transition-colors font-medium text-neutral-900">
+                <Link href={cat.href} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 transition-colors font-medium text-neutral-900">
                   <span className="text-xl">{cat.icon}</span>
                   <span className="flex-1">{cat.name}</span>
                   <ChevronDown className="h-5 w-5 text-neutral-400" />
@@ -305,7 +363,7 @@ export function Navbar() {
               <User className="h-5 w-5" />
               ورود / ثبت‌نام
             </Link>
-            <Link href="/cart" className="btn-primary w-full justify-center gap-2 py-3">
+            <Link href="/cart" className="btn-luxe w-full justify-center gap-2 py-3">
               <ShoppingCart className="h-5 w-5" />
               سبد خرید
             </Link>

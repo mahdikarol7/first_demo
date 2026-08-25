@@ -476,13 +476,15 @@ function ProductForm({
         </div>
       </div>
 
-      <Input
-        label="توضیحات"
-        value={formData.description}
-        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-        multiline
-        rows={3}
-      />
+      <div>
+        <label className="label-luxury">توضیحات</label>
+        <textarea
+          value={formData.description}
+          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          rows={3}
+          className="input-luxury resize-y"
+        />
+      </div>
 
       <Input
         label="رنگ‌ها (با کاما جدا کنید)"

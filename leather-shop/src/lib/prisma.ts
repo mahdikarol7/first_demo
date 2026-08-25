@@ -14,7 +14,7 @@ function getDbPath() {
     path.join(process.cwd(), "prisma", "dev.db"),
   ]
   for (const p of candidates) {
-    if (fs.existsSync(p) && fs.statSync(p).size > 0) return p
+    if (fs.existsSync(/*turbopackIgnore: true*/ p) && fs.statSync(/*turbopackIgnore: true*/ p).size > 0) return p
   }
   return candidates[0]
 }

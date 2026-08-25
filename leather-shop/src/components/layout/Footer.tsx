@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Mail, Phone, MapPin, Truck, Shield, RotateCcw, Headphones, Download, Star, MessageCircle, Twitter, Linkedin, Youtube, CreditCard, BadgeCheck, Globe, Smartphone } from "lucide-react"
+import { Mail, Phone, MapPin, Truck, Shield, RotateCcw, Headphones, Download, Star, MessageCircle, CreditCard, BadgeCheck, Globe, Smartphone } from "lucide-react"
 
 const footerSections = {
   services: [
@@ -23,7 +23,7 @@ const footerSections = {
   account: [
     { label: "حساب کاربری من", href: "/account", description: "مدیریت پروفایل" },
     { label: "سفارش‌های من", href: "/account/orders", description: "پیگیری سفارش‌ها" },
-    { label: "علاقه‌مندی‌ها", href: "/account/favorites", description: "محصولات ذخیره شده" },
+    { label: "علاقه‌مندی‌ها", href: "/favorites", description: "محصولات ذخیره شده" },
     { label: "آدرس‌ها", href: "/account/addresses", description: "مدیریت آدرس‌ها" },
     { label: "تاریخچه خرید", href: "/account/history", description: "مشاهده خریدهای قبلی" },
     { label: "تنظیمات", href: "/account/settings", description: "تنظیمات حساب" },
@@ -89,20 +89,20 @@ export function Footer() {
     <footer className="bg-neutral-50 border-t border-neutral-200" role="contentinfo">
       {/* Trust Badges */}
       <div className="bg-white border-b border-neutral-200">
-        <div className="container-dk py-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="container-dk py-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-6">
             {features.map((feature) => (
               <Link
                 key={feature.title}
                 href="#"
-                className="flex items-center gap-3 p-3 rounded-lg hover:bg-neutral-50 transition-colors"
+                className="flex flex-col items-center gap-3 text-center group"
               >
-                <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                  <feature.icon className="h-5 w-5 text-primary-600" />
-                </div>
+                <span className="w-11 h-11 rounded-full bg-leather-50 ring-1 ring-leather-100 flex items-center justify-center transition-colors group-hover:bg-leather-100">
+                  <feature.icon className="h-5 w-5 text-leather-600" />
+                </span>
                 <div>
                   <p className="font-semibold text-neutral-900 text-sm">{feature.title}</p>
-                  <p className="text-neutral-500 text-xs">{feature.desc}</p>
+                  <p className="text-neutral-500 text-xs mt-0.5">{feature.desc}</p>
                 </div>
               </Link>
             ))}
@@ -117,7 +117,7 @@ export function Footer() {
             {/* Brand Column */}
             <div className="lg:col-span-2 xl:col-span-1">
               <Link href="/" className="flex items-center gap-2 mb-6" aria-label="NOVA - صفحه اصلی">
-                <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-black-900 flex items-center justify-center">
                   <span className="font-bold text-white text-xl">ن</span>
                 </div>
                 <span className="font-bold text-xl text-neutral-900">NOVA</span>
@@ -127,8 +127,8 @@ export function Footer() {
               </p>
 
               {/* Newsletter */}
-              <div className="mb-6">
-                <p className="font-medium text-neutral-900 text-sm mb-3">خبرنامه نووا</p>
+              <div className="mb-6 rounded-xl bg-white p-4 ring-1 ring-leather-100">
+                <p className="font-medium text-neutral-900 text-sm mb-1">خبرنامه نووا</p>
                 <p className="text-neutral-500 text-xs mb-3">تخفیف‌ها، کالکشن‌های جدید و اخبار را اول شما می‌دانیم</p>
                 <form className="flex gap-2" action="/newsletter" method="POST">
                   <input
@@ -137,7 +137,7 @@ export function Footer() {
                     className="input-dk flex-1 py-2.5 text-sm"
                     required
                   />
-                  <button type="submit" className="btn-primary px-4 py-2.5 whitespace-nowrap">
+                  <button type="submit" className="btn-luxe px-4 py-2.5 whitespace-nowrap border-0">
                     عضویت
                   </button>
                 </form>
@@ -172,8 +172,8 @@ export function Footer() {
                 <ul className="space-y-2.5">
                   {footerSections.services.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group">
-                        <span className="text-neutral-400 group-hover:text-primary-500 transition-colors">•</span>
+                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group">
+                        <span className="text-neutral-400 group-hover:text-leather-500 transition-colors">•</span>
                         <span>{link.label}</span>
                       </Link>
                     </li>
@@ -189,8 +189,8 @@ export function Footer() {
                 <ul className="space-y-2.5">
                   {footerSections.help.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group">
-                        <span className="text-neutral-400 group-hover:text-primary-500 transition-colors">•</span>
+                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group">
+                        <span className="text-neutral-400 group-hover:text-leather-500 transition-colors">•</span>
                         <span>{link.label}</span>
                       </Link>
                     </li>
@@ -206,8 +206,8 @@ export function Footer() {
                 <ul className="space-y-2.5">
                   {footerSections.account.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group">
-                        <span className="text-neutral-400 group-hover:text-primary-500 transition-colors">•</span>
+                      <Link href={link.href} className="flex items-start gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group">
+                        <span className="text-neutral-400 group-hover:text-leather-500 transition-colors">•</span>
                         <span>{link.label}</span>
                       </Link>
                     </li>
@@ -222,31 +222,31 @@ export function Footer() {
               <nav aria-label="شبکه‌های اجتماعی">
                 <ul className="space-y-2.5">
                   <li>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group" aria-label="اینستاگرام">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group" aria-label="اینستاگرام">
                       <InstagramIcon />
                       <span>اینستاگرام</span>
                     </a>
                   </li>
                   <li>
-                    <a href="https://telegram.me" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group" aria-label="تلگرام">
+                    <a href="https://telegram.me" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group" aria-label="تلگرام">
                       <TelegramIcon />
                       <span>تلگرام</span>
                     </a>
                   </li>
                   <li>
-                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group" aria-label="توییتر (X)">
+                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group" aria-label="توییتر (X)">
                       <TwitterIcon />
                       <span>توییتر (X)</span>
                     </a>
                   </li>
                   <li>
-                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group" aria-label="لینکدین">
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group" aria-label="لینکدین">
                       <LinkedinIcon />
                       <span>لینکدین</span>
                     </a>
                   </li>
                   <li>
-                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-primary-600 transition-colors group" aria-label="یوتیوب">
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-neutral-600 hover:text-leather-600 transition-colors group" aria-label="یوتیوب">
                       <YoutubeIcon />
                       <span>یوتیوب</span>
                     </a>
@@ -271,11 +271,11 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <a href="tel:+982112345678" className="hover:text-primary-600 transition-colors">۰۲۱-۱۲۳۴۵۶۷۸</a>
+                <a href="tel:+982112345678" className="hover:text-leather-600 transition-colors">۰۲۱-۱۲۳۴۵۶۷۸</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <a href="mailto:support@nova.ir" className="hover:text-primary-600 transition-colors">support@nova.ir</a>
+                <a href="mailto:support@nova.ir" className="hover:text-leather-600 transition-colors">support@nova.ir</a>
               </div>
             </div>
 

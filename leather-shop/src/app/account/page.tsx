@@ -1,12 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { User, Package, Heart, Settings, LogOut, ChevronRight, Mail, Lock, Phone, MapPin, Calendar, CreditCard } from "lucide-react"
+import { User, Package, Heart, Settings, LogOut, Mail, Lock, Phone, MapPin, CreditCard } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Input } from "@/components/ui/Input"
 import { cn } from "@/lib/utils"
+import { useCart } from "@/components/cart/CartContext"
+import { toast } from "sonner"
 
 const tabs = [
   { id: "profile", label: "پروفایل", icon: User },
@@ -32,12 +35,6 @@ const mockOrders = [
   { id: "ORD-2024-004", date: "۱۴۰۳/۰۵/۰۳", status: "DELIVERED", total: 2800000, items: 1 },
 ]
 
-const mockFavorites = [
-  { id: "1", name: "کفش چرم مردانه کلاسیک", price: 3200000, discount: 15, image: "/products/shoe-1.jpg" },
-  { id: "2", name: "کیف دستی زنانه چرم طباعی", price: 4500000, discount: 0, image: "/products/bag-1.jpg" },
-  { id: "3", name: "بوت چرم مردانه چلسی", price: 4200000, discount: 12, image: "/products/shoe-4.jpg" },
-]
-
 const mockAddresses = [
   { id: "1", name: "آدرس خانه", phone: "۰۹۱۲۳۴۵۶۷۸۹", province: "تهران", city: "تهران", address: "خیابان ولیعصر، کوچه ۱۲، پلاک ۴۵، واحد ۳", postalCode: "۱۲۳۴۵۶۷۸۹۰", isDefault: true },
   { id: "2", name: "آدرس محل کار", phone: "۰۲۱۸۸۷۷۶۶۵۵", province: "تهران", city: "تهران", address: "میدان فردوسی، خیابان حمیদ، پلاک ۱۲، طبقه ۳", postalCode: "۱۱۱۱۱۱۱۱۱۱", isDefault: false },
@@ -61,6 +58,7 @@ function formatStatus(status: string) {
 }
 
 export default function AccountPage() {
+  const { favorites, toggleFavorite, addToCart } = useCart()
   const [activeTab, setActiveTab] = useState("profile")
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
@@ -142,7 +140,6 @@ export default function AccountPage() {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         disabled={!isEditing}
-                        icon={<User className="h-5 w-5" />}
                       />
                       <Input
                         label="ایمیل"
@@ -150,14 +147,12 @@ export default function AccountPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         disabled={!isEditing}
-                        icon={<Mail className="h-5 w-5" />}
                       />
                       <Input
                         label="شماره تماس"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         disabled={!isEditing}
-                        icon={<Phone className="h-5 w-5" />}
                       />
                     </div>
 
@@ -176,9 +171,9 @@ export default function AccountPage() {
                   <div className="mt-8 pt-8 border-t border-leather-100">
                     <h4 className="font-medium text-black-900 mb-4">تغییر رمز عبور</h4>
                     <form className="space-y-4 max-w-md">
-                      <Input label="رمز عبور فعلی" type="password" icon={<Lock className="h-5 w-5" />} />
-                      <Input label="رمز عبور جدید" type="password" icon={<Lock className="h-5 w-5" />} />
-                      <Input label="تکرار رمز عبور جدید" type="password" icon={<Lock className="h-5 w-5" />} />
+                      <Input label="رمز عبور فعلی" type="password" />
+                      <Input label="رمز عبور جدید" type="password" />
+                      <Input label="تکرار رمز عبور جدید" type="password" />
                       <Button variant="secondary">تغییر رمز عبور</Button>
                     </form>
                   </div>
@@ -223,20 +218,33 @@ export default function AccountPage() {
 
             {/* Favorites Tab */}
             {activeTab === "favorites" && (
+              favorites.length === 0 ? (
+                <Card variant="luxury">
+                  <CardContent className="p-12 text-center">
+                    <Heart className="mx-auto h-10 w-10 text-leather-300" />
+                    <p className="mt-4 font-medium text-black-900">لیست علاقه‌مندی خالی است</p>
+                    <Link href="/favorites" className="mt-4 inline-block text-sm text-leather-600 hover:text-black-900">
+                      مشاهده صفحه علاقه‌مندی‌ها
+                    </Link>
+                  </CardContent>
+                </Card>
+              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {mockFavorites.map((fav) => {
-                  const finalPrice = Math.round(fav.price * (1 - fav.discount / 100))
-                  return (
-                    <Card key={fav.id} variant="luxury">
+                {favorites.map((fav) => (
+                    <Card key={fav.id} variant="luxury" padding="none">
                       <div className="relative aspect-square overflow-hidden bg-leather-50">
                         <Image
-                          src={fav.image}
+                          src={fav.image || "/products/shoe-1.jpg"}
                           alt={fav.name}
                           fill
                           className="object-cover"
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         />
                         <button
+                          onClick={() => {
+                            toggleFavorite(fav)
+                            toast.success("از علاقه‌مندی‌ها حذف شد")
+                          }}
                           className="absolute top-3 left-3 p-2 rounded-full bg-black-900/50 text-cream-50 hover:bg-black-900 transition-colors"
                           aria-label="حذف از علاقه‌مندی‌ها"
                         >
@@ -244,23 +252,36 @@ export default function AccountPage() {
                         </button>
                       </div>
                       <CardContent className="p-4 space-y-2">
-                        <h3 className="font-medium text-black-900 line-clamp-1">{fav.name}</h3>
+                        <Link href={`/product/${fav.slug}`}>
+                          <h3 className="font-medium text-black-900 line-clamp-1 hover:text-leather-700">{fav.name}</h3>
+                        </Link>
                         <div className="flex items-baseline gap-2">
                           <span className="font-display font-semibold text-black-900">
-                            {formatPrice(finalPrice)} تومان
+                            {formatPrice(fav.price)} تومان
                           </span>
-                          {fav.discount > 0 && (
-                            <span className="text-leather-500 line-through text-sm">
-                              {formatPrice(fav.price)} تومان
-                            </span>
-                          )}
                         </div>
-                        <Button variant="secondary" size="sm" className="w-full">افزودن به سبد</Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => {
+                            addToCart({
+                              id: fav.id,
+                              slug: fav.slug,
+                              name: fav.name,
+                              price: fav.price,
+                              image: fav.image,
+                            })
+                            toast.success("به سبد خرید اضافه شد")
+                          }}
+                        >
+                          افزودن به سبد
+                        </Button>
                       </CardContent>
                     </Card>
-                  )
-                })}
+                ))}
               </div>
+              )
             )}
 
             {/* Addresses Tab */}

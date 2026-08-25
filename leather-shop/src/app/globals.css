@@ -5,66 +5,67 @@
   --font-sans: "Vazirmatn", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  --color-primary-50: #FEF3F2;
-  --color-primary-100: #FDE8E6;
-  --color-primary-200: #FBD5D1;
-  --color-primary-300: #F8AFA6;
-  --color-primary-400: #F47C6F;
-  --color-primary-500: #EF442B;
-  --color-primary-600: #E02B1A;
-  --color-primary-700: #C11E15;
-  --color-primary-800: #9C1A16;
-  --color-primary-900: #7D1916;
+  /* Minimal luxe leather palette */
+  --color-cream-50: #FBF9F5;
+  --color-cream-100: #F4F0E9;
+  --color-cream-200: #EAE3D8;
+  --color-cream-300: #DDD3C4;
 
-  --color-orange-50: #FFF4ED;
-  --color-orange-100: #FFE8D6;
-  --color-orange-200: #FFD1AD;
-  --color-orange-300: #FFB47A;
-  --color-orange-400: #FF9245;
-  --color-orange-500: #FF7A1A;
-  --color-orange-600: #F0620A;
-  --color-orange-700: #D04A07;
-  --color-orange-800: #A93A0A;
-  --color-orange-900: #89310C;
+  --color-leather-50: #F7F2EC;
+  --color-leather-100: #ECE2D6;
+  --color-leather-200: #D9C8B6;
+  --color-leather-300: #C2AC95;
+  --color-leather-400: #9C8268;
+  --color-leather-500: #7A6249;
+  --color-leather-600: #5F4C39;
+  --color-leather-700: #473829;
+  --color-leather-800: #332820;
+  --color-leather-900: #241C15;
+
+  --color-gold-muted-50: #FBF6EC;
+  --color-gold-muted-100: #F3E7CF;
+  --color-gold-muted-200: #E7D2A6;
+  --color-gold-muted-300: #D4B573;
+  --color-gold-muted-400: #C2A04F;
+  --color-gold-muted-500: #AE8640;
+  --color-gold-muted-600: #90702F;
+  --color-gold-muted-700: #6E5523;
+
+  --color-black-700: #2C2722;
+  --color-black-800: #1F1B16;
+  --color-black-900: #14110D;
 
   --color-neutral-0: #FFFFFF;
-  --color-neutral-50: #FAFAFA;
-  --color-neutral-100: #F5F5F5;
-  --color-neutral-200: #E5E5E5;
-  --color-neutral-300: #D4D4D4;
-  --color-neutral-400: #A3A3A3;
-  --color-neutral-500: #737373;
-  --color-neutral-600: #525252;
-  --color-neutral-700: #404040;
-  --color-neutral-800: #262626;
-  --color-neutral-900: #171717;
-  --color-neutral-950: #0A0A0A;
+  --color-neutral-50: #FAFAF9;
+  --color-neutral-100: #F3F1ED;
+  --color-neutral-200: #E7E3DC;
+  --color-neutral-300: #D6CFC4;
+  --color-neutral-400: #A89F91;
+  --color-neutral-500: #8A8073;
+  --color-neutral-600: #6B6358;
+  --color-neutral-700: #4F483E;
+  --color-neutral-800: #352F28;
+  --color-neutral-900: #211D18;
 
   --color-success-50: #F0FDF4;
   --color-success-100: #DCFCE7;
   --color-success-500: #22C55E;
   --color-success-600: #16A34A;
 
-  --color-warning-50: #FFFCF0;
-  --color-warning-100: #FEF9C3;
-  --color-warning-500: #F59E0B;
-  --color-warning-600: #D97706;
+  --color-error-50: #FDF2F0;
+  --color-error-100: #FBE3DE;
+  --color-error-500: #C2553F;
+  --color-error-600: #A23F2C;
 
-  --color-error-50: #FEF2F2;
-  --color-error-100: #FEE2E2;
-  --color-error-500: #EF4444;
-  --color-error-600: #DC2626;
+  --shadow-card: 0 1px 3px -1px rgb(36 28 21 / 0.06), 0 1px 2px -1px rgb(36 28 21 / 0.04);
+  --shadow-card-hover: 0 18px 40px -12px rgb(36 28 21 / 0.18), 0 8px 16px -8px rgb(36 28 21 / 0.10);
+  --shadow-soft: 0 4px 20px -6px rgb(36 28 21 / 0.10);
+  --shadow-luxury: 0 2px 12px -3px rgb(36 28 21 / 0.10), 0 1px 3px -1px rgb(36 28 21 / 0.06);
 
-  --color-info-50: #EFF6FF;
-  --color-info-100: #DBEAFE;
-  --color-info-500: #3B82F6;
-  --color-info-600: #2563EB;
-
-  --shadow-card: 0 2px 8px -2px rgb(0 0 0 / 0.08), 0 1px 3px -1px rgb(0 0 0 / 0.06);
-  --shadow-card-hover: 0 8px 24px -4px rgb(0 0 0 / 0.12), 0 4px 12px -2px rgb(0 0 0 / 0.08);
+  --radius-card: 1rem;
 
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -410,4 +411,163 @@ input, textarea, select {
   .truncate-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .truncate-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---- Minimal luxe layout helpers ---- */
+  .container-luxury {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .container-luxury { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1280px) {
+    .container-luxury { padding-inline: 2rem; }
+  }
+
+  .section-padding {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .shadow-luxury {
+    box-shadow: var(--shadow-luxury);
+  }
+
+  /* ---- Product card (luxe) ---- */
+  .card-luxury {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--transition-slow), box-shadow var(--transition-slow), border-color var(--transition-slow);
+  }
+  .card-luxury:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-leather-200);
+  }
+
+  .card-luxury .product-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--color-cream-50);
+  }
+  .card-luxury .product-media img,
+  .card-luxury .product-media .next-image {
+    transition: transform var(--transition-slow);
+  }
+  .card-luxury:hover .product-media img,
+  .card-luxury:hover .product-media .next-image {
+    transform: scale(1.05);
+  }
+
+  .card-luxury .product-body {
+    padding: 1.1rem 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  /* Refined badges */
+  .badge-luxe {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border-radius: 9999px;
+    backdrop-filter: blur(4px);
+  }
+  .badge-new {
+    background: rgba(251, 246, 236, 0.92);
+    color: var(--color-gold-muted-700);
+    border: 1px solid var(--color-gold-muted-200);
+  }
+  .badge-discount {
+    background: rgba(36, 28, 21, 0.88);
+    color: var(--color-cream-50);
+  }
+
+  /* Price hierarchy */
+  .price-current {
+    font-family: var(--font-display, var(--font-sans));
+    font-weight: 700;
+    color: var(--color-black-900);
+    font-size: 1.0625rem;
+  }
+  .price-old {
+    color: var(--color-neutral-400);
+    text-decoration: line-through;
+    font-size: 0.8125rem;
+  }
+
+  /* CTA luxe button */
+  .btn-luxe {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    background-color: var(--color-black-900);
+    color: var(--color-cream-50);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 0.625rem;
+    transition: background-color var(--transition-normal), transform var(--transition-fast), box-shadow var(--transition-normal);
+  }
+  .btn-luxe:hover {
+    background-color: var(--color-leather-700);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-1px);
+  }
+  .btn-luxe:active {
+    transform: translateY(0);
+  }
+  .btn-luxe:focus-visible {
+    outline: 2px solid var(--color-gold-muted-400);
+    outline-offset: 2px;
+  }
+
+  /* Section entrance */
+  .animate-fade-up {
+    animation: fadeUp var(--transition-slow) ease-out both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Tooltip (header icons) */
+  .icon-tip {
+    position: relative;
+  }
+  .icon-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--color-black-900);
+    color: var(--color-cream-50);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.375rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+  }
+  .icon-tip:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
