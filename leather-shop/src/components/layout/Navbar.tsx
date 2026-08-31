@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
+import { useSession, signOut } from "next-auth/react"
 import {
   Search,
   Menu,
@@ -20,10 +21,12 @@ import {
   Grid,
   Bell,
   MapPin,
+  LogOut,
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { useCart } from "@/components/cart/CartContext"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 const mainCategories = [
   {
@@ -71,11 +74,13 @@ const topBarLinks = [
 export function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
+  const { data: session } = useSession()
   const { cartCount, favorites } = useCart()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [isSigningOut, setIsSigningOut] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
@@ -109,7 +114,11 @@ export function Navbar() {
                 <MapPin className="h-4 w-4 text-gold-muted-600" />
                 <span>تهران، ایران</span>
               </span>
-              <Link href="/login" className="hover:text-leather-700 transition-colors">ورود / ثبت‌نام</Link>
+              {session?.user ? (
+                <Link href="/account" className="hover:text-leather-700 transition-colors">{session.user.name || session.user.email}</Link>
+              ) : (
+                <Link href="/sign-in" className="hover:text-leather-700 transition-colors">ورود / ثبت‌نام</Link>
+              )}
               <Link href="/cart" className="hover:text-leather-700 transition-colors">سبد خرید</Link>
             </div>
           </div>
@@ -199,19 +208,42 @@ export function Navbar() {
               </Link>
 
               <div className="relative" onMouseEnter={() => setActiveMegaMenu("user")} onMouseLeave={() => setActiveMegaMenu(null)}>
-                <Link href="/account" className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" aria-label="حساب کاربری">
+                <Link href={session?.user ? "/account" : "/sign-in"} className="flex items-center gap-1.5 p-2 rounded-lg hover:bg-cream-50 hover:text-leather-600 transition-colors" aria-label="حساب کاربری">
                   <User className="h-5 w-5 text-neutral-600" />
-                  <span className="hidden lg:block text-sm font-medium text-neutral-700">حساب کاربری</span>
+                  <span className="hidden lg:block text-sm font-medium text-neutral-700">
+                    {session?.user ? (session.user.name || "حساب کاربری") : "ورود"}
+                  </span>
                   <ChevronDown className="h-4 w-4 text-neutral-400 hidden lg:block" />
                 </Link>
                 {activeMegaMenu === "user" && (
                   <div className="absolute left-0 top-full mt-2 w-48 bg-white rounded-xl shadow-luxury border border-leather-100 py-2 animate-scale-in z-50">
-                    <Link href="/account" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">پروفایل من</Link>
-                    <Link href="/account/orders" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">سفارش‌ها</Link>
-                    <Link href="/account/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">علاقه‌مندی‌ها</Link>
-                    <Link href="/account/addresses" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">آدرس‌ها</Link>
-                    <hr className="my-2 border-leather-100" />
-                    <button className="block w-full text-right px-4 py-2 text-sm text-error-600 hover:bg-cream-50 transition-colors">خروج از حساب</button>
+                    {session?.user ? (
+                      <>
+                        <Link href="/account" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">پروفایل من</Link>
+                        <Link href="/account?tab=orders" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">سفارش‌ها</Link>
+                        <Link href="/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">علاقه‌مندی‌ها</Link>
+                        <hr className="my-2 border-leather-100" />
+                        <button
+                          onClick={async () => {
+                            setIsSigningOut(true)
+                            await signOut({ redirect: false })
+                            toast.success("با موفقیت خارج شدید")
+                            router.push("/")
+                            setIsSigningOut(false)
+                          }}
+                          disabled={isSigningOut}
+                          className="flex items-center gap-2 w-full text-right px-4 py-2 text-sm text-error hover:bg-error/5 transition-colors"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          خروج از حساب
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link href="/sign-in" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">ورود</Link>
+                        <Link href="/sign-up" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">ثبت‌نام</Link>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -359,10 +391,36 @@ export function Navbar() {
 
           {/* Mobile Bottom Actions */}
           <div className="p-4 border-t border-neutral-200 space-y-3">
-            <Link href="/account" className="btn-secondary w-full justify-center gap-2 py-3">
-              <User className="h-5 w-5" />
-              ورود / ثبت‌نام
-            </Link>
+            {session?.user ? (
+              <>
+                <Link href="/account" className="btn-secondary w-full justify-center gap-2 py-3">
+                  <User className="h-5 w-5" />
+                  حساب کاربری
+                </Link>
+                <button
+                  onClick={async () => {
+                    await signOut({ redirect: false })
+                    toast.success("با موفقیت خارج شدید")
+                    router.push("/")
+                    setIsMobileMenuOpen(false)
+                  }}
+                  className="flex items-center justify-center gap-2 w-full py-3 px-4 text-sm font-medium text-error hover:bg-error/5 rounded-lg border border-error/20 transition-colors"
+                >
+                  <LogOut className="h-5 w-5" />
+                  خروج از حساب
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/sign-in" className="btn-secondary w-full justify-center gap-2 py-3">
+                  <User className="h-5 w-5" />
+                  ورود
+                </Link>
+                <Link href="/sign-up" className="btn-luxe w-full justify-center gap-2 py-3">
+                  ثبت‌نام
+                </Link>
+              </>
+            )}
             <Link href="/cart" className="btn-luxe w-full justify-center gap-2 py-3">
               <ShoppingCart className="h-5 w-5" />
               سبد خرید
