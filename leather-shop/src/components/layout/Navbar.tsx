@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
-import { useSession, signOut } from "next-auth/react"
+import { useSession } from "next-auth/react"
+import { signOutAction } from "@/app/actions/auth"
 import {
   Search,
   Menu,
@@ -221,7 +222,7 @@ export function Navbar() {
                         <Link href="/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">علاقه‌مندی‌ها</Link>
                         <hr className="my-2 border-leather-100" />
                         <button
-                          onClick={() => signOut({ callbackUrl: "/" })}
+                          onClick={() => signOutAction()}
                           className="flex items-center gap-2 w-full text-right px-4 py-2 text-sm text-error hover:bg-error/5 transition-colors"
                         >
                           <LogOut className="h-4 w-4" />
@@ -388,7 +389,7 @@ export function Navbar() {
                   حساب کاربری
                 </Link>
                 <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={() => signOutAction()}
                   className="flex items-center justify-center gap-2 w-full py-3 px-4 text-sm font-medium text-error hover:bg-error/5 rounded-lg border border-error/20 transition-colors"
                 >
                   <LogOut className="h-5 w-5" />

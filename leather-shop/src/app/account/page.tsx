@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useSession, signOut } from "next-auth/react"
+import { useSession } from "next-auth/react"
+import { signOutAction } from "@/app/actions/auth"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -70,7 +71,7 @@ export default function AccountPage() {
   const user = session.user
 
   const handleSignOut = () => {
-    signOut({ callbackUrl: "/" })
+    signOutAction()
   }
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
