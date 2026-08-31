@@ -23,10 +23,8 @@ import {
   MapPin,
   LogOut,
 } from "lucide-react"
-import { Button } from "@/components/ui/Button"
 import { useCart } from "@/components/cart/CartContext"
 import { cn } from "@/lib/utils"
-import { toast } from "sonner"
 
 const mainCategories = [
   {
@@ -80,7 +78,6 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
-  const [isSigningOut, setIsSigningOut] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
@@ -224,14 +221,7 @@ export function Navbar() {
                         <Link href="/favorites" className="block px-4 py-2 text-sm text-neutral-700 hover:bg-cream-50 hover:text-leather-600 transition-colors">علاقه‌مندی‌ها</Link>
                         <hr className="my-2 border-leather-100" />
                         <button
-                          onClick={async () => {
-                            setIsSigningOut(true)
-                            await signOut({ redirect: false })
-                            toast.success("با موفقیت خارج شدید")
-                            router.push("/")
-                            setIsSigningOut(false)
-                          }}
-                          disabled={isSigningOut}
+                          onClick={() => signOut({ callbackUrl: "/" })}
                           className="flex items-center gap-2 w-full text-right px-4 py-2 text-sm text-error hover:bg-error/5 transition-colors"
                         >
                           <LogOut className="h-4 w-4" />
@@ -398,12 +388,7 @@ export function Navbar() {
                   حساب کاربری
                 </Link>
                 <button
-                  onClick={async () => {
-                    await signOut({ redirect: false })
-                    toast.success("با موفقیت خارج شدید")
-                    router.push("/")
-                    setIsMobileMenuOpen(false)
-                  }}
+                  onClick={() => signOut({ callbackUrl: "/" })}
                   className="flex items-center justify-center gap-2 w-full py-3 px-4 text-sm font-medium text-error hover:bg-error/5 rounded-lg border border-error/20 transition-colors"
                 >
                   <LogOut className="h-5 w-5" />

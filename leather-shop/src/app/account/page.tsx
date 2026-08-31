@@ -44,7 +44,6 @@ export default function AccountPage() {
   const { favorites, toggleFavorite, addToCart } = useCart()
   const [activeTab, setActiveTab] = useState("profile")
   const [isEditing, setIsEditing] = useState(false)
-  const [isSigningOut, setIsSigningOut] = useState(false)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -70,18 +69,8 @@ export default function AccountPage() {
 
   const user = session.user
 
-  const handleSignOut = async () => {
-    setIsSigningOut(true)
-    try {
-      await signOut({ redirect: false })
-      toast.success("با موفقیت خارج شدید")
-      router.push("/")
-      router.refresh()
-    } catch {
-      toast.error("خطا در خروج از حساب")
-    } finally {
-      setIsSigningOut(false)
-    }
+  const handleSignOut = () => {
+    signOut({ callbackUrl: "/" })
   }
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
@@ -147,13 +136,8 @@ export default function AccountPage() {
                     variant="ghost"
                     className="w-full justify-start text-error hover:bg-error/10"
                     onClick={handleSignOut}
-                    disabled={isSigningOut}
                   >
-                    {isSigningOut ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                    ) : (
-                      <LogOut className="h-5 w-5" />
-                    )}
+                    <LogOut className="h-5 w-5" />
                     خروج از حساب
                   </Button>
                 </div>
